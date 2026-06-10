@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#1A0A3B"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Steps of Grace"/>
+<meta name="description" content="Walk · Pray · Thrive — Edmonton's faith-powered walking app"/>
+<link rel="manifest" href="manifest.json"/>
+<!-- Apple touch icon inline as data URI so single file works -->
+<title>Steps of Grace ✝️</title>
+<style>
+/* ── Reset & base ──────────────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --night:#1A0A3B;--deep:#2D1B69;--purple:#4A2C8A;--purple-light:#7C5CBF;
+  --gold:#D4AF37;--gold-dark:#B8960C;--gold-bg:rgba(212,175,55,.12);
+  --white:#fff;--lilac:#F0E6FF;--mauve:#B39DDB;--muted:#9880C8;
+  --bg:#F8F5FF;--card:#fff;--border:#EDE8F5;
+  --green:#2D7A4F;--green-bg:#E8F5EE;
+  --blue:#1565C0;--blue-bg:#E3F0FB;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+button{border:none;cursor:pointer;font-family:inherit}
+input,select{font-family:inherit;outline:none}
+img{display:block}
+
+/* ── App shell ─────────────────────────────────────────────────────────────── */
+#app{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+
+/* ── Screens ───────────────────────────────────────────────────────────────── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .25s,transform .25s}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(18px)}
+
+/* ── Scrollable content area ───────────────────────────────────────────────── */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(80px + var(--safe-bot))}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── Splash ────────────────────────────────────────────────────────────────── */
+#splash{background:linear-gradient(160deg,var(--night) 0%,var(--deep) 55%,var(--purple) 100%);align-items:center;justify-content:center;z-index:99}
+.splash-cross{font-size:72px;animation:pulse 2s ease-in-out infinite;margin-bottom:20px}
+.splash-title{color:var(--lilac);font-size:34px;font-weight:800;letter-spacing:2px;font-family:Georgia,serif;margin-bottom:6px}
+.splash-tag{color:var(--mauve);font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-bottom:36px}
+.splash-dots{display:flex;gap:8px}
+.splash-dots span{width:8px;height:8px;border-radius:50%;background:var(--mauve);animation:dot 1.4s ease-in-out infinite}
+.splash-dots span:nth-child(2){animation-delay:.2s}
+.splash-dots span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes dot{0%,80%,100%{transform:scale(.55);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ── Onboarding ────────────────────────────────────────────────────────────── */
+#onboard{background:linear-gradient(160deg,var(--night),var(--deep),var(--purple));z-index:10}
+.ob-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center}
+.ob-emoji{font-size:76px;margin-bottom:24px}
+.ob-title{color:var(--lilac);font-size:28px;font-weight:700;font-family:Georgia,serif;line-height:1.2;margin-bottom:14px}
+.ob-sub{color:var(--mauve);font-size:16px;line-height:1.7;max-width:320px}
+.ob-footer{padding:0 24px calc(32px + var(--safe-bot))}
+.ob-dots{display:flex;justify-content:center;gap:8px;margin-bottom:28px}
+.ob-dot{height:8px;border-radius:4px;background:#4A3380;transition:width .3s,background .3s}
+.ob-dot.active{width:24px;background:var(--gold)}
+.ob-dot:not(.active){width:8px}
+.btn-gold{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:16px;color:var(--night);font-size:17px;font-weight:800;margin-bottom:12px}
+.btn-ghost{width:100%;padding:14px;background:transparent;border:1.5px solid #6B4DB0;border-radius:16px;color:var(--mauve);font-size:15px}
+
+/* ── Auth screens ──────────────────────────────────────────────────────────── */
+#register,#login{background:linear-gradient(160deg,var(--night),var(--deep));overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:10}
+.auth-wrap{padding:calc(48px + var(--safe-top)) 24px calc(40px + var(--safe-bot))}
+.back-btn{background:none;color:var(--mauve);font-size:14px;padding:0;margin-bottom:22px;display:block}
+.auth-icon{font-size:48px;text-align:center;margin-bottom:10px}
+.auth-title{color:var(--lilac);font-size:26px;font-weight:700;font-family:Georgia,serif;text-align:center;margin-bottom:6px}
+.auth-sub{color:var(--muted);font-size:14px;text-align:center;margin-bottom:30px}
+.field-label{color:var(--mauve);font-size:13px;display:block;margin-bottom:6px}
+.field-wrap{margin-bottom:16px}
+.field-input{width:100%;padding:14px 16px;background:rgba(255,255,255,.08);border:1.5px solid #4A3380;border-radius:12px;color:var(--lilac);font-size:15px}
+.field-input::placeholder{color:#6B5490}
+.field-input:focus{border-color:var(--gold)}
+select.field-input option{background:var(--deep);color:var(--lilac)}
+.auth-error{background:#E53935;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+.auth-error.show{display:block}
+.auth-note{color:#5A4880;font-size:11px;text-align:center;margin-top:14px;line-height:1.7}
+
+/* ── Trial screen ──────────────────────────────────────────────────────────── */
+#trial{background:linear-gradient(160deg,var(--night),var(--deep));overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:10}
+.trial-wrap{padding:calc(48px + var(--safe-top)) 24px calc(40px + var(--safe-bot))}
+.trial-price{color:var(--gold);font-size:32px;font-weight:900}
+.trial-period{color:var(--muted);font-size:15px}
+.feature-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.feature-check{color:var(--gold);font-size:16px;flex-shrink:0}
+.feature-text{color:var(--mauve);font-size:13px}
+.trial-legal{color:#4A3380;font-size:11px;text-align:center;margin-top:14px;line-height:1.7}
+.btn-ghost-gold{width:100%;padding:14px;background:rgba(255,255,255,.06);border:1.5px solid #4A3380;border-radius:16px;color:var(--mauve);font-size:14px;margin-top:12px}
+
+/* ── Main app nav ──────────────────────────────────────────────────────────── */
+#main-app{z-index:5;background:var(--bg)}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;padding:6px 0 calc(10px + var(--safe-bot))}
+.tab-btn{flex:1;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0}
+.tab-icon{font-size:21px;transition:filter .2s}
+.tab-label{font-size:9px;letter-spacing:.2px;transition:color .2s,font-weight .2s}
+.tab-btn.active .tab-label{color:var(--purple-light);font-weight:700}
+.tab-btn:not(.active) .tab-icon{filter:grayscale(.8) opacity(.45)}
+.tab-btn:not(.active) .tab-label{color:#bbb}
+.tab-pip{width:14px;height:2.5px;border-radius:2px;background:var(--purple-light);margin-top:1px;opacity:0;transition:opacity .2s}
+.tab-btn.active .tab-pip{opacity:1}
+
+/* ── Tab content panes ─────────────────────────────────────────────────────── */
+.pane{display:none}
+.pane.active{display:block}
+
+/* ── Home ──────────────────────────────────────────────────────────────────── */
+.home-hero{background:linear-gradient(135deg,var(--night) 0%,var(--deep) 60%,var(--purple) 100%);padding:calc(28px + var(--safe-top)) 20px 32px;position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(212,175,55,.07)}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.hero-greet{color:var(--mauve);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px}
+.hero-name{color:var(--lilac);font-size:22px;font-weight:700;font-family:Georgia,serif}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex-shrink:0}
+.stats-row{display:flex;gap:10px;margin-bottom:20px}
+.stat-box{flex:1;background:rgba(255,255,255,.11);border-radius:14px;padding:12px 8px;text-align:center;backdrop-filter:blur(4px)}
+.stat-icon{font-size:18px}
+.stat-val{color:#fff;font-size:18px;font-weight:800}
+.stat-lbl{color:var(--mauve);font-size:10px}
+.trial-banner{background:rgba(212,175,55,.14);border:1px solid var(--gold);border-radius:10px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.trial-txt{color:var(--gold);font-size:12px}
+.trial-sub-btn{background:var(--gold);border-radius:8px;color:var(--night);font-size:11px;padding:4px 10px;font-weight:700}
+
+.card{background:var(--card);border-radius:20px;padding:18px 20px;margin:14px 16px 0;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.card-dark{background:linear-gradient(135deg,var(--night),var(--deep));border:1px solid #4A3380}
+
+/* Progress ring */
+.ring-wrap{position:relative;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-pct{font-size:15px;font-weight:800;color:var(--purple)}
+.ring-sub{font-size:9px;color:#aaa}
+
+.step-card{display:flex;align-items:center;gap:18px}
+.step-info{flex:1}
+.step-title{font-weight:700;color:var(--night);font-size:16px;margin-bottom:2px}
+.step-detail{color:#888;font-size:13px;margin-bottom:8px}
+.next-pill{background:var(--border);border-radius:8px;padding:6px 10px}
+.next-pill p{margin:0;font-size:11px;color:var(--purple-light)}
+
+.start-btn{width:calc(100% - 32px);margin:12px 16px 0;padding:16px;border-radius:16px;font-size:17px;font-weight:800;color:#fff;transition:background .3s,box-shadow .3s}
+.start-btn.idle{background:linear-gradient(135deg,var(--purple-light),var(--purple));box-shadow:0 4px 20px rgba(124,92,191,.3)}
+.start-btn.active{background:linear-gradient(135deg,#E53935,#C62828);box-shadow:0 4px 20px rgba(229,57,53,.3)}
+
+/* Devot card */
+.devo-card{position:relative;overflow:hidden}
+.devo-card::after{content:'✝️';position:absolute;top:-20px;right:-10px;font-size:80px;opacity:.06}
+.devo-eyebrow{color:var(--gold);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.devo-verse{color:var(--lilac);font-size:15px;font-style:italic;line-height:1.65;font-family:Georgia,serif;margin-bottom:4px}
+.devo-ref{color:var(--mauve);font-size:12px;margin-bottom:10px}
+.devo-reflect{color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:14px}
+.pray-btn{background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:12px;color:var(--night);padding:9px 18px;font-size:13px;font-weight:700}
+
+/* Water */
+.water-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.water-title{font-weight:700;color:var(--blue);font-size:15px}
+.water-prog{color:#888;font-size:12px;margin-top:2px}
+.add-glass-btn{background:linear-gradient(135deg,#42A5F5,var(--blue));border-radius:20px;color:#fff;padding:8px 14px;font-weight:700;font-size:12px}
+.glasses{display:flex;gap:7px;flex-wrap:wrap}
+.glass{width:26px;height:34px;border:2.5px solid #90CAF9;border-radius:0 0 6px 6px;position:relative;overflow:hidden;background:transparent;transition:background .3s}
+.glass.full{background:#E3F2FD}
+.glass.full::after{content:'';position:absolute;bottom:0;left:0;right:0;height:72%;background:linear-gradient(180deg,#90CAF9,var(--blue));border-radius:0 0 4px 4px}
+
+/* Week chart */
+.week-bars{display:flex;align-items:flex-end;gap:6px;height:60px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-val{font-size:8px;color:#888}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .5s;min-height:4px}
+.bar-lbl{font-size:9px}
+
+/* ── Devotional tab ─────────────────────────────────────────────────────────── */
+.section-header{padding:20px 16px 0}
+.section-title{font-size:22px;font-weight:700;font-family:Georgia,serif;color:var(--night);margin-bottom:4px}
+.section-sub{color:#888;font-size:13px;margin-bottom:2px}
+.devo-item{background:var(--card);border-radius:18px;padding:18px;margin:12px 16px 0;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.devo-item.today{background:linear-gradient(135deg,var(--night),var(--deep));border:1.5px solid #4A3380}
+.today-badge{background:var(--gold);color:var(--night);font-size:10px;padding:2px 10px;border-radius:20px;font-weight:700;display:inline-block;margin-bottom:8px}
+.theme-pill{font-size:10px;padding:2px 10px;border-radius:20px;font-weight:600;display:inline-block;margin-bottom:8px}
+.devo-item:not(.today) .theme-pill{background:var(--border);color:var(--purple-light)}
+.devo-item.today .theme-pill{background:rgba(212,175,55,.15);color:var(--gold)}
+
+/* ── Trails tab ─────────────────────────────────────────────────────────────── */
+.trail-card{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px;margin:10px 16px 0;cursor:pointer;transition:opacity .2s;border:1.5px solid transparent}
+.trail-card.locked{opacity:.55;cursor:not-allowed}
+.trail-emoji{font-size:38px;min-width:46px;text-align:center}
+.trail-info{flex:1}
+.trail-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.trail-meta{font-size:12px;color:#777;margin-bottom:2px}
+.trail-lock{font-size:11px;color:#E57373;margin-top:4px}
+.diff-pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;color:#fff}
+
+/* Trail detail */
+.trail-detail-wrap{padding:16px}
+.trail-detail-hero{border-radius:20px;padding:20px;margin-bottom:14px}
+.trail-stat-row{display:flex;gap:8px;margin-top:14px}
+.trail-stat{flex:1;background:rgba(255,255,255,.65);border-radius:10px;padding:8px 4px;text-align:center}
+.trail-stat-icon{font-size:15px}
+.trail-stat-val{font-size:11px;font-weight:600;color:#444}
+.fact-box{background:#FFFDE7;border-radius:16px;padding:16px;margin-bottom:14px}
+.fact-label{font-weight:700;color:#F57F17;font-size:13px;margin-bottom:6px}
+.fact-text{color:#555;font-size:13px;line-height:1.7}
+.highlight-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.highlight-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── Community tab ──────────────────────────────────────────────────────────── */
+.community-header{display:flex;justify-content:space-between;align-items:center}
+.plan-btn{background:linear-gradient(135deg,var(--purple-light),var(--purple));border-radius:20px;color:#fff;padding:8px 14px;font-size:13px;font-weight:700}
+.walk-card{background:var(--card);border-radius:18px;padding:16px;margin:12px 16px 0;box-shadow:0 2px 14px rgba(0,0,0,.07);border:1.5px solid var(--border)}
+.walk-title{font-weight:700;color:var(--night);font-size:15px;margin-bottom:4px}
+.host-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.host-avatar{font-size:18px}
+.host-name{color:#888;font-size:12px}
+.host-name b{color:var(--purple-light)}
+.join-btn{border-radius:20px;padding:7px 14px;font-size:12px;font-weight:700;transition:background .2s}
+.join-btn.joined{background:var(--border);color:var(--purple-light);border:1.5px solid var(--purple-light)}
+.join-btn.not-joined{background:linear-gradient(135deg,var(--purple-light),var(--purple));color:#fff}
+.walk-meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.walk-meta-item{display:flex;align-items:center;gap:4px;font-size:12px;color:#555}
+.walk-tags{display:flex;gap:6px;flex-wrap:wrap}
+.walk-tag{background:var(--border);color:var(--purple-light);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.walk-spots{color:#aaa;font-size:12px}
+.create-form{background:linear-gradient(135deg,var(--night),var(--deep));border-radius:20px;padding:20px;margin:12px 16px 0;border:1.5px solid #4A3380}
+.form-title{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:16px}
+.form-row{margin-bottom:12px}
+.form-label{color:var(--mauve);font-size:12px;display:block;margin-bottom:5px}
+.form-input{width:100%;padding:11px 14px;background:rgba(255,255,255,.07);border:1.5px solid #4A3380;border-radius:10px;color:var(--lilac);font-size:14px}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:#6B5490}
+.form-btns{display:flex;gap:10px;margin-top:4px}
+.btn-post{flex:1;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:12px;color:var(--night);font-size:14px;font-weight:800}
+.btn-cancel{flex:1;padding:12px;background:rgba(255,255,255,.06);border:1.5px solid #4A3380;border-radius:12px;color:var(--mauve);font-size:14px}
+
+/* ── Fuel tab ───────────────────────────────────────────────────────────────── */
+.drinks-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 0}
+.drink-card{border-radius:18px;padding:18px 14px;cursor:pointer;border:1.5px solid transparent;text-align:center}
+.drink-emoji{font-size:40px;margin-bottom:8px}
+.drink-name{font-weight:700;font-size:14px;margin-bottom:4px}
+.drink-best{color:#888;font-size:11px;margin-bottom:8px}
+.benefit-pills{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.benefit-pill{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.drink-detail{padding:16px}
+.drink-detail-hero{border-radius:20px;padding:24px;margin-bottom:16px;text-align:center}
+.drink-detail-title{font-size:24px;font-weight:700;font-family:Georgia,serif;margin-bottom:4px}
+.drink-detail-best{color:#777;font-size:13px;margin-bottom:12px}
+.ingr-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ingr-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── Profile tab ────────────────────────────────────────────────────────────── */
+.profile-hero{background:linear-gradient(135deg,var(--night),var(--deep));border-radius:20px;padding:24px;margin:16px 16px 0;text-align:center;border:1px solid #4A3380}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;margin:0 auto 12px}
+.profile-name{color:var(--lilac);font-size:22px;font-weight:700;font-family:Georgia,serif;margin-bottom:4px}
+.profile-email{color:var(--mauve);font-size:13px;margin-bottom:16px}
+.profile-stats{display:flex;gap:12px;justify-content:center}
+.p-stat{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;min-width:80px;text-align:center}
+.p-stat-val{color:var(--gold);font-size:18px;font-weight:800}
+.p-stat-lbl{color:var(--muted);font-size:11px}
+.sub-status{border-radius:16px;padding:16px;margin:14px 16px 0;display:flex;justify-content:space-between;align-items:center}
+.sub-active{background:#E8F5EE;border:1.5px solid #66BB6A}
+.sub-trial{background:#FFF8E1;border:1.5px solid #FFB300}
+.sub-label{font-weight:700;font-size:14px;margin-bottom:2px}
+.sub-detail{color:#777;font-size:12px}
+.info-card{background:var(--card);border-radius:16px;padding:16px;margin:14px 16px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F5F5F5}
+.info-row:last-child{border-bottom:none}
+.info-key{color:#888;font-size:14px}
+.info-val{color:var(--night);font-size:14px;font-weight:600}
+.lang-toggle{display:flex;background:rgba(0,0,0,.06);border-radius:999px;padding:3px;gap:2px}
+.lang-opt{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mauve);background:none;transition:background .2s,color .2s}
+.lang-opt.active{background:var(--gold);color:var(--night);font-weight:800}
+.signout-btn{width:calc(100% - 32px);margin:14px 16px;padding:14px;background:none;border:1.5px solid var(--border);border-radius:16px;color:var(--muted);font-size:14px}
+.badge-grid{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0}
+.badge-chip{background:var(--border);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:6px}
+.badge-chip span:first-child{font-size:20px}
+.badge-chip span:last-child{font-size:12px;color:var(--purple-light);font-weight:600}
+
+/* ── Prayer modal ───────────────────────────────────────────────────────────── */
+#prayer-modal{position:fixed;inset:0;background:rgba(10,5,30,.92);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#prayer-modal.open{opacity:1;pointer-events:all}
+.modal-sheet{background:linear-gradient(160deg,var(--night),var(--deep));border-radius:24px 24px 0 0;padding:28px 24px calc(36px + var(--safe-bot));width:100%;max-width:430px;border:1px solid #4A3380;transform:translateY(60px);transition:transform .35s cubic-bezier(.2,.9,.4,1)}
+#prayer-modal.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:#4A3380;border-radius:2px;margin:0 auto 24px}
+.modal-emoji{font-size:48px;text-align:center;display:block;margin-bottom:8px}
+.modal-theme{color:var(--gold);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;text-align:center;margin-bottom:16px}
+.modal-verse-box{background:rgba(255,255,255,.04);border-radius:16px;padding:18px;margin-bottom:18px;border:1px solid #3D2680}
+.modal-verse{color:var(--lilac);font-size:15px;font-style:italic;line-height:1.8;font-family:Georgia,serif}
+.modal-ref{color:var(--mauve);font-size:12px;margin-top:8px}
+.modal-prayer{color:var(--mauve);font-size:14px;line-height:1.85;text-align:center;font-style:italic;font-family:Georgia,serif;margin-bottom:24px}
+
+/* ── Install banner ─────────────────────────────────────────────────────────── */
+#install-banner{position:fixed;bottom:calc(80px + var(--safe-bot) + 10px);left:16px;right:16px;max-width:398px;margin:0 auto;background:linear-gradient(135deg,var(--night),var(--deep));border:1px solid var(--gold);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:100;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s;pointer-events:none}
+#install-banner.show{opacity:1;transform:translateY(0);pointer-events:all}
+.install-icon{font-size:32px;flex-shrink:0}
+.install-text{flex:1}
+.install-title{color:var(--lilac);font-size:14px;font-weight:700;margin-bottom:2px}
+.install-sub{color:var(--mauve);font-size:11px;line-height:1.4}
+.install-btn{background:var(--gold);border-radius:10px;color:var(--night);font-size:12px;font-weight:800;padding:8px 12px;white-space:nowrap}
+.install-close{background:none;color:var(--mauve);font-size:18px;flex-shrink:0;padding:4px}
+
+/* ── Toast ──────────────────────────────────────────────────────────────────── */
+#toast-stack{position:fixed;top:calc(16px + var(--safe-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:300;pointer-events:none}
+.toast{color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.25);max-width:340px;animation:toastIn .4s ease;opacity:1;transition:opacity .3s}
+.toast.out{opacity:0}
+@keyframes toastIn{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── Misc ───────────────────────────────────────────────────────────────────── */
+.section-bottom-space{height:8px}
+.flex-row{display:flex;align-items:center}
+.spacer{flex:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SPLASH -->
+<div class="screen" id="splash">
+  <div class="splash-cross">✝️</div>
+  <div class="splash-title" id="s-app-name">Steps of Grace</div>
+  <div class="splash-tag" id="s-tagline">Walk · Pray · Thrive</div>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="screen hidden" id="onboard">
+  <div class="ob-body" id="ob-body"></div>
+  <div class="ob-footer">
+    <div class="ob-dots" id="ob-dots"></div>
+    <button class="btn-gold" id="ob-next-btn"></button>
+    <button class="btn-ghost hidden" id="ob-login-btn"></button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen hidden" id="register">
+  <div class="auth-wrap">
+    <button class="back-btn" onclick="show('onboard')">← <span data-i="auth.back2"></span></button>
+    <div class="auth-icon">✝️</div>
+    <div class="auth-title" data-i="auth.registerTitle"></div>
+    <div class="auth-sub" data-i="auth.registerSubtitle"></div>
+    <div class="auth-error" id="reg-error"></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.fullName"></label><input class="field-input" id="reg-name" type="text" data-ph="auth.fullNamePlaceholder"/></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.email"></label><input class="field-input" id="reg-email" type="email" data-ph="auth.emailPlaceholder"/></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.password"></label><input class="field-input" id="reg-pw" type="password" data-ph="auth.passwordPlaceholder"/></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.city"></label><input class="field-input" id="reg-city" type="text" data-ph="auth.cityPlaceholder"/></div>
+    <div class="field-wrap">
+      <label class="field-label" data-i="auth.stepGoal"></label>
+      <select class="field-input" id="reg-goal">
+        <option value="5000">5,000</option><option value="7500">7,500</option>
+        <option value="10000" selected>10,000</option><option value="12500">12,500</option><option value="15000">15,000</option>
+      </select>
+    </div>
+    <button class="btn-gold" id="reg-submit" data-i="auth.beginJourney"></button>
+    <p class="auth-note" data-i="auth.termsNote"></p>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen hidden" id="login">
+  <div class="auth-wrap">
+    <button class="back-btn" onclick="show('onboard')">←</button>
+    <div class="auth-icon">✝️</div>
+    <div class="auth-title" data-i="auth.loginTitle"></div>
+    <div class="auth-sub" data-i="auth.loginSubtitle"></div>
+    <div class="auth-error" id="login-error"></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.email"></label><input class="field-input" id="login-email" type="email" data-ph="auth.emailPlaceholder"/></div>
+    <div class="field-wrap"><label class="field-label" data-i="auth.password"></label><input class="field-input" id="login-pw" type="password" data-ph="auth.passwordPlaceholder"/></div>
+    <button class="btn-gold" id="login-submit" data-i="auth.signIn"></button>
+    <button class="btn-ghost" style="margin-top:12px" onclick="show('register')"><span data-i="auth.noAccount"></span></button>
+  </div>
+</div>
+
+<!-- TRIAL -->
+<div class="screen hidden" id="trial">
+  <div class="trial-wrap">
+    <div style="font-size:64px;text-align:center;margin-bottom:16px">🎉</div>
+    <h1 style="color:var(--gold);font-size:26px;text-align:center;font-family:Georgia,serif;margin-bottom:8px">
+      <span data-i="trial.welcomeTitle"></span> <span id="trial-name"></span>!
+    </h1>
+    <p style="color:var(--mauve);font-size:15px;text-align:center;margin-bottom:28px;line-height:1.6" data-i="trial.welcomeSub"></p>
+    <div style="background:rgba(255,255,255,.06);border-radius:20px;padding:24px;border:1.5px solid #4A3380;margin-bottom:24px">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:36px">✝️</div>
+        <span class="trial-price" data-i="trial.monthlyPrice"></span><span class="trial-period" data-i="trial.perMonth"></span>
+        <p style="color:var(--muted);font-size:12px;margin-top:4px" data-i="trial.perDay"></p>
+      </div>
+      <div id="trial-features"></div>
+    </div>
+    <button class="btn-gold" id="start-trial-btn" data-i="trial.startTrial"></button>
+    <p class="trial-legal" data-i="trial.legalNote"></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen hidden" id="main-app">
+  <div class="scroll" id="main-scroll">
+
+    <!-- HOME PANE -->
+    <div class="pane active" id="pane-home">
+      <div class="home-hero">
+        <div class="hero-row">
+          <div>
+            <div class="hero-greet" id="h-greet-label"></div>
+            <div class="hero-name" id="h-user-name"></div>
+          </div>
+          <div class="avatar" id="h-avatar"></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-icon">👟</div><div class="stat-val" id="h-steps">0</div><div class="stat-lbl" data-i="home.steps"></div></div>
+          <div class="stat-box"><div class="stat-icon">📍</div><div class="stat-val" id="h-km">0.00</div><div class="stat-lbl" data-i="home.distance"></div></div>
+          <div class="stat-box"><div class="stat-icon">🔥</div><div class="stat-val" id="h-cal">0</div><div class="stat-lbl" data-i="home.calories"></div></div>
+        </div>
+        <div class="trial-banner" id="h-trial-banner">
+          <span class="trial-txt" id="h-trial-txt"></span>
+          <button class="trial-sub-btn" onclick="show('trial')" data-i="trial.subscribe"></button>
+        </div>
+      </div>
+
+      <!-- Devotional card -->
+      <div class="card card-dark devo-card" style="margin-top:16px">
+        <div class="devo-eyebrow" id="h-devo-eyebrow"></div>
+        <div class="devo-verse" id="h-devo-verse"></div>
+        <div class="devo-ref" id="h-devo-ref"></div>
+        <div class="devo-reflect" id="h-devo-reflect"></div>
+        <button class="pray-btn" onclick="openPrayer()" data-i="home.openPrayer"></button>
+      </div>
+
+      <!-- Step ring -->
+      <div class="card step-card">
+        <div class="ring-wrap" id="h-ring-wrap">
+          <svg width="90" height="90">
+            <circle cx="45" cy="45" r="37" fill="none" stroke="#EDE8F5" stroke-width="8"/>
+            <circle id="ring-arc" cx="45" cy="45" r="37" fill="none" stroke="var(--purple-light)" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 232.5"/>
+          </svg>
+          <div class="ring-inner"><span class="ring-pct" id="ring-pct">0%</span><span class="ring-sub" data-i="home.ofGoal"></span></div>
+        </div>
+        <div class="step-info">
+          <div class="step-title" data-i="home.dailyStepGoal"></div>
+          <div class="step-detail"><span id="h-step-detail"></span></div>
+          <div class="next-pill" id="h-next-pill"><p id="h-next-txt"></p></div>
+        </div>
+      </div>
+      <button class="start-btn idle" id="start-btn" onclick="toggleTracking()" data-i="home.startWalking"></button>
+
+      <!-- Water -->
+      <div class="card">
+        <div class="water-row">
+          <div><div class="water-title" data-i="home.waterTracker"></div><div class="water-prog" id="h-water-prog"></div></div>
+          <button class="add-glass-btn" onclick="addWater()" data-i="home.addGlass"></button>
+        </div>
+        <div class="glasses" id="h-glasses"></div>
+      </div>
+
+      <!-- Week chart -->
+      <div class="card">
+        <p style="font-weight:700;color:#333;font-size:15px;margin-bottom:12px" data-i="home.thisWeek"></p>
+        <div class="week-bars" id="h-week"></div>
+      </div>
+      <div class="section-bottom-space"></div>
+    </div>
+
+    <!-- DEVOTIONAL PANE -->
+    <div class="pane" id="pane-devotional">
+      <div class="section-header" style="padding-top:calc(20px + var(--safe-top))">
+        <div class="section-title" data-i="devotional.screenTitle"></div>
+        <div class="section-sub" data-i="devotional.screenSubtitle"></div>
+      </div>
+      <div id="devo-list"></div>
+      <div class="section-bottom-space"></div>
+    </div>
+
+    <!-- TRAILS PANE -->
+    <div class="pane" id="pane-trails">
+      <div id="trail-list-view">
+        <div class="section-header" style="padding-top:calc(20px + var(--safe-top))">
+          <div class="section-title" data-i="trails.screenTitle"></div>
+          <div class="section-sub" data-i="trails.screenSubtitle"></div>
+          <div style="background:var(--border);border-radius:10px;padding:8px 12px;margin-top:10px">
+            <p style="color:var(--purple-light);font-size:12px"><span id="t-unlocked"></span></p>
+          </div>
+        </div>
+        <div id="trail-list"></div>
+        <div class="section-bottom-space"></div>
+      </div>
+      <div id="trail-detail-view" style="display:none">
+        <div class="trail-detail-wrap" style="padding-top:calc(16px + var(--safe-top))">
+          <button class="back-btn" style="color:var(--purple-light);margin-bottom:12px" onclick="closeTrailDetail()" data-i="trails.back"></button>
+          <div id="trail-detail-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY PANE -->
+    <div class="pane" id="pane-community">
+      <div class="section-header" style="padding-top:calc(20px + var(--safe-top))">
+        <div class="community-header">
+          <div><div class="section-title" data-i="community.screenTitle"></div><div class="section-sub" data-i="community.screenSubtitle"></div></div>
+          <button class="plan-btn" onclick="toggleCreateWalk()" data-i="community.planWalk"></button>
+        </div>
+      </div>
+      <div id="create-walk-form" style="display:none">
+        <div class="create-form">
+          <div class="form-title" data-i="community.planModalTitle"></div>
+          <div class="form-row"><label class="form-label" data-i="community.walkName"></label><input class="form-input" id="cw-title" data-ph="community.walkNamePlaceholder"/></div>
+          <div class="form-row"><label class="form-label" data-i="community.date"></label><input class="form-input" id="cw-date" data-ph="community.datePlaceholder"/></div>
+          <div class="form-row"><label class="form-label" data-i="community.time"></label><input class="form-input" id="cw-time" data-ph="community.timePlaceholder"/></div>
+          <div class="form-row"><label class="form-label" data-i="community.meetingPoint"></label><input class="form-input" id="cw-loc" data-ph="community.meetingPlaceholder"/></div>
+          <div class="form-row">
+            <label class="form-label" data-i="community.trail"></label>
+            <select class="form-input" id="cw-trail"></select>
+          </div>
+          <div class="form-btns">
+            <button class="btn-post" onclick="submitWalk()" data-i="community.postWalk"></button>
+            <button class="btn-cancel" onclick="toggleCreateWalk()"><span data-i="community.cancel"></span></button>
+          </div>
+        </div>
+      </div>
+      <div id="walk-list"></div>
+      <div class="section-bottom-space"></div>
+    </div>
+
+    <!-- FUEL PANE -->
+    <div class="pane" id="pane-fuel">
+      <div id="fuel-list-view">
+        <div class="section-header" style="padding-top:calc(20px + var(--safe-top))">
+          <div class="section-title" data-i="fuel.screenTitle"></div>
+          <div class="section-sub" data-i="fuel.screenSubtitle"></div>
+        </div>
+        <div class="drinks-grid" id="drinks-grid"></div>
+        <div class="section-bottom-space"></div>
+      </div>
+      <div id="fuel-detail-view" style="display:none">
+        <div class="drink-detail" style="padding-top:calc(16px + var(--safe-top))">
+          <button class="back-btn" style="color:var(--purple-light);margin-bottom:12px" onclick="closeDrinkDetail()" data-i="fuel.back"></button>
+          <div id="drink-detail-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PANE -->
+    <div class="pane" id="pane-profile">
+      <div style="padding-top:calc(0px + var(--safe-top))">
+        <div class="profile-hero">
+          <div class="profile-avatar" id="p-avatar"></div>
+          <div class="profile-name" id="p-name"></div>
+          <div class="profile-email" id="p-email"></div>
+          <div class="profile-stats">
+            <div class="p-stat"><div class="p-stat-val" id="p-steps">0</div><div class="p-stat-lbl" data-i="profile.totalSteps"></div></div>
+            <div class="p-stat"><div class="p-stat-val" id="p-km">0</div><div class="p-stat-lbl" data-i="profile.distance"></div></div>
+            <div class="p-stat"><div class="p-stat-val" id="p-badges">0</div><div class="p-stat-lbl" data-i="profile.badges"></div></div>
+          </div>
+        </div>
+        <div class="sub-status" id="p-sub-status"></div>
+        <div class="info-card">
+          <p style="font-weight:700;color:#333;font-size:15px;margin-bottom:4px" data-i="profile.yourProgress"></p>
+          <div id="p-info-rows"></div>
+        </div>
+        <!-- Language toggle -->
+        <div class="info-card" style="display:flex;justify-content:space-between;align-items:center">
+          <span style="color:#888;font-size:14px" data-i="profile.language"></span>
+          <div class="lang-toggle">
+            <button class="lang-opt" id="lang-en" onclick="setLang('en')">🇨🇦 EN</button>
+            <button class="lang-opt" id="lang-fr" onclick="setLang('fr')">🇫🇷 FR</button>
+          </div>
+        </div>
+        <!-- Badges -->
+        <div class="info-card" id="p-badges-card" style="display:none">
+          <p style="font-weight:700;color:#333;font-size:15px;margin-bottom:12px" data-i="profile.earnedBadges"></p>
+          <div class="badge-grid" id="p-badge-grid"></div>
+        </div>
+        <button class="signout-btn" onclick="signOut()" data-i="profile.signOut"></button>
+        <div class="section-bottom-space"></div>
+      </div>
+    </div>
+
+  </div><!-- end scroll -->
+
+  <!-- Tab bar -->
+  <div class="tab-bar" id="tab-bar">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="tab-icon">🏠</span><span class="tab-label" data-i="tabs.home"></span><div class="tab-pip"></div>
+    </button>
+    <button class="tab-btn" data-tab="devotional" onclick="switchTab('devotional')">
+      <span class="tab-icon">✝️</span><span class="tab-label" data-i="tabs.devotion"></span><div class="tab-pip"></div>
+    </button>
+    <button class="tab-btn" data-tab="trails" onclick="switchTab('trails')">
+      <span class="tab-icon">🗺️</span><span class="tab-label" data-i="tabs.trails"></span><div class="tab-pip"></div>
+    </button>
+    <button class="tab-btn" data-tab="community" onclick="switchTab('community')">
+      <span class="tab-icon">🤝</span><span class="tab-label" data-i="tabs.community"></span><div class="tab-pip"></div>
+    </button>
+    <button class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">
+      <span class="tab-icon">🥤</span><span class="tab-label" data-i="tabs.fuel"></span><div class="tab-pip"></div>
+    </button>
+    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="tab-icon">👤</span><span class="tab-label" data-i="tabs.profile"></span><div class="tab-pip"></div>
+    </button>
+  </div>
+</div><!-- end main-app -->
+
+<!-- PRAYER MODAL -->
+<div id="prayer-modal" onclick="closePrayer()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <span class="modal-emoji" id="pm-emoji"></span>
+    <div class="modal-theme" id="pm-theme"></div>
+    <div class="modal-verse-box"><div class="modal-verse" id="pm-verse"></div><div class="modal-ref" id="pm-ref"></div></div>
+    <div class="modal-prayer" id="pm-prayer"></div>
+    <button class="btn-gold" onclick="closePrayer()" data-i="devotional.amen"></button>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <span class="install-icon">📲</span>
+  <div class="install-text">
+    <div class="install-title" id="install-title">Add to Home Screen</div>
+    <div class="install-sub" id="install-sub">Tap Share → Add to Home Screen for the full app experience</div>
+  </div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="install-close" onclick="dismissInstall()">×</button>
+</div>
+
+<!-- TOAST STACK -->
+<div id="toast-stack"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════
+const T = {
+  en: {
+    app:{name:"Steps of Grace",tagline:"Walk · Pray · Thrive"},
+    tabs:{home:"Home",devotion:"Devotion",trails:"Trails",community:"Community",fuel:"Fuel",profile:"Profile"},
+    onboarding:{
+      slides:[
+        {emoji:"🚶‍♀️",title:"Walk Edmonton",sub:"Discover the city's most beautiful trails — from the River Valley to Fort Edmonton. Every step is a new story."},
+        {emoji:"✝️",title:"Walk with Jesus",sub:"Begin each day with Scripture, prayer, and encouragement. Let your fitness journey deepen your faith."},
+        {emoji:"🤝",title:"Walk Together",sub:"Plan walks with your community, share milestones, and encourage each other — because two are better than one."},
+      ],
+      continue:"Continue →",createAccount:"Create My Account",alreadyHaveAccount:"I already have an account",
+    },
+    auth:{
+      back2:"Back",registerTitle:"Create Your Profile",registerSubtitle:"Your grace-filled journey starts here",
+      loginTitle:"Welcome Back",loginSubtitle:"Continue your walk of grace",
+      fullName:"Full Name",fullNamePlaceholder:"e.g. Christelle Grace",
+      email:"Email Address",emailPlaceholder:"you@example.com",
+      password:"Password",passwordPlaceholder:"Min. 6 characters",
+      city:"City",cityPlaceholder:"Edmonton",stepGoal:"Daily Step Goal",
+      beginJourney:"Begin My Journey ✝️",signIn:"Sign In",noAccount:"Don't have an account? Register",
+      termsNote:"By registering, you agree to our Terms of Service. Your 3-day free trial starts immediately.",
+      errorFillAll:"Please fill in all fields.",errorPasswordLength:"Password must be at least 6 characters.",
+      errorLoginFailed:"Login failed. Please check your details.",
+    },
+    trial:{
+      welcomeTitle:"Welcome,",welcomeSub:"Your profile is ready. Start with 3 days free — no card needed.",
+      monthlyPrice:"$2.99",perMonth:"/month",perDay:"≈ $0.10/day · Cancel anytime",
+      features:["Daily Bible verse & guided prayer","6 Edmonton city trails to unlock","Step, distance & calorie tracking","Community walk planning","Water tracker & juice recipes","Milestone badges & achievements"],
+      startTrial:"Start 3-Day Free Trial 🚶",subscribe:"Subscribe",
+      legalNote:"Free trial lasts 3 days. Billed monthly at $2.99 CAD after trial.",
+      trialBadge:"Free Trial —",daysRemaining:"days remaining",
+    },
+    home:{
+      greeting:"Good morning,",greetingAfternoon:"Good afternoon,",greetingEvening:"Good evening,",
+      steps:"Steps",distance:"km",calories:"kcal",
+      todaysWord:"Today's Word",openPrayer:"🙏 Open Prayer",
+      dailyStepGoal:"Daily Step Goal",ofGoal:"of goal",nextMilestone:"Next:",
+      startWalking:"▶️ Start Walking",stopWalking:"⏹ Stop Walking",
+      waterTracker:"💧 Water Tracker",waterProgress:"glasses today",addGlass:"+ Glass",
+      thisWeek:"📊 This Week",today:"Today",waterGoalReached:"💧 Daily water goal reached! Praise God!",
+    },
+    devotional:{screenTitle:"Daily Devotions ✝️",screenSubtitle:"Scripture, reflection & prayer for your walk",todayLabel:"TODAY",prayThisPrayer:"🙏 Pray This Prayer",prayerModalTitle:"Today's Prayer",amen:"Amen 🙏"},
+    trails:{screenTitle:"City Field Trips 🗺️",screenSubtitle:"Discover Edmonton — one walk at a time",unlockedCount:"trails unlocked",lifetimeSteps:"lifetime steps",highlights:"✨ Highlights",didYouKnow:"🧠 Did You Know?",startTrail:"🚶 Start This Trail",unlockAt:"🔒 Unlock at",stepsLabel:"steps",kmLabel:"km",back:"← Back to Trails",trailStarted:"🏁 Trail started:"},
+    community:{screenTitle:"Walk Together 🤝",screenSubtitle:"Join or organize community walks in Edmonton",planWalk:"+ Plan Walk",joinWalk:"Join Walk",joined:"✓ Joined",planModalTitle:"📅 Plan a Community Walk",walkName:"Walk Name",walkNamePlaceholder:"e.g. Sunday Faith Walk",date:"Date",datePlaceholder:"e.g. Sun Jun 22",time:"Time",timePlaceholder:"e.g. 7:00 AM",meetingPoint:"Meeting Point",meetingPlaceholder:"e.g. Hawrelak Park Lot A",trail:"Trail",maxSpots:"Max Spots",postWalk:"Post Walk ✓",cancel:"Cancel",joinedToast:"🤝 You joined the walk! See you there!",createdToast:"🏃 Walk created! Your community will see it.",fillAllFields:"⚠️ Please fill in all fields.",spotsLabel:"joined",hostedBy:"Hosted by"},
+    fuel:{screenTitle:"Fuel Your Walk 🥤",screenSubtitle:"Natural drinks for energy, sleep & detox",ingredients:"🥗 Ingredients",recipe:"📋 Recipe",back:"← Back"},
+    profile:{screenTitle:"My Profile",totalSteps:"Total Steps",distance:"Distance",badges:"Badges",activeSubscription:"✅ Active",trialActive:"⏰ Free Trial",subscriptionDetail:"Steps of Grace · $2.99/month",trialDetail:"days remaining · then $2.99/month",yourProgress:"📊 Your Progress",stepGoal:"Step Goal",stepsPerDay:"steps/day",city:"City",memberSince:"Member Since",trailsUnlocked:"Trails Unlocked",communityWalks:"Walks Joined",waterToday:"Water Today",glasses:"glasses",earnedBadges:"🏅 Earned Badges",signOut:"Sign Out",language:"Language / Langue"},
+    milestones:{earned:"badge earned!"},
+  },
+  fr: {
+    app:{name:"Pas de Grâce",tagline:"Marcher · Prier · S'épanouir"},
+    tabs:{home:"Accueil",devotion:"Dévotion",trails:"Sentiers",community:"Communauté",fuel:"Énergie",profile:"Profil"},
+    onboarding:{
+      slides:[
+        {emoji:"🚶‍♀️",title:"Marchez Edmonton",sub:"Découvrez les plus beaux sentiers de la ville — de la Vallée de la rivière jusqu'au Fort Edmonton. Chaque pas est une nouvelle histoire."},
+        {emoji:"✝️",title:"Marchez avec Jésus",sub:"Commencez chaque journée avec les Écritures, la prière et l'encouragement. Laissez votre parcours fitness approfondir votre foi."},
+        {emoji:"🤝",title:"Marchez Ensemble",sub:"Planifiez des marches avec votre communauté, partagez vos étapes et encouragez-vous mutuellement — car deux valent mieux qu'un."},
+      ],
+      continue:"Continuer →",createAccount:"Créer mon compte",alreadyHaveAccount:"J'ai déjà un compte",
+    },
+    auth:{
+      back2:"Retour",registerTitle:"Créer votre profil",registerSubtitle:"Votre voyage rempli de grâce commence ici",
+      loginTitle:"Bon retour",loginSubtitle:"Continuez votre marche de grâce",
+      fullName:"Nom complet",fullNamePlaceholder:"ex. Christelle Grâce",
+      email:"Adresse courriel",emailPlaceholder:"vous@exemple.com",
+      password:"Mot de passe",passwordPlaceholder:"Min. 6 caractères",
+      city:"Ville",cityPlaceholder:"Edmonton",stepGoal:"Objectif de pas quotidien",
+      beginJourney:"Commencer mon voyage ✝️",signIn:"Se connecter",noAccount:"Pas encore de compte ? S'inscrire",
+      termsNote:"En vous inscrivant, vous acceptez nos Conditions d'utilisation. Votre essai gratuit de 3 jours commence immédiatement.",
+      errorFillAll:"Veuillez remplir tous les champs.",errorPasswordLength:"Le mot de passe doit comporter au moins 6 caractères.",
+      errorLoginFailed:"Connexion échouée. Vérifiez vos informations.",
+    },
+    trial:{
+      welcomeTitle:"Bienvenue,",welcomeSub:"Votre profil est prêt. Commencez avec 3 jours gratuits — aucune carte requise.",
+      monthlyPrice:"2,99 $",perMonth:"/mois",perDay:"≈ 0,10 $/jour · Annulez à tout moment",
+      features:["Verset biblique quotidien et prière guidée","6 sentiers d'Edmonton à débloquer","Suivi des pas, de la distance et des calories","Planification de marches communautaires","Suivi de l'eau et recettes de jus","Badges de jalons et réalisations"],
+      startTrial:"Commencer l'essai gratuit de 3 jours 🚶",subscribe:"S'abonner",
+      legalNote:"L'essai gratuit dure 3 jours. Facturation mensuelle à 2,99 $ CAD après l'essai.",
+      trialBadge:"Essai gratuit —",daysRemaining:"jours restants",
+    },
+    home:{
+      greeting:"Bonjour,",greetingAfternoon:"Bon après-midi,",greetingEvening:"Bonsoir,",
+      steps:"Pas",distance:"km",calories:"kcal",
+      todaysWord:"La Parole du jour",openPrayer:"🙏 Ouvrir la prière",
+      dailyStepGoal:"Objectif de pas quotidien",ofGoal:"de l'objectif",nextMilestone:"Prochain :",
+      startWalking:"▶️ Commencer la marche",stopWalking:"⏹ Arrêter la marche",
+      waterTracker:"💧 Suivi de l'eau",waterProgress:"verres aujourd'hui",addGlass:"+ Verre",
+      thisWeek:"📊 Cette semaine",today:"Auj.",waterGoalReached:"💧 Objectif d'eau atteint ! Louange à Dieu !",
+    },
+    devotional:{screenTitle:"Dévotions quotidiennes ✝️",screenSubtitle:"Écritures, réflexions et prière pour votre marche",todayLabel:"AUJOURD'HUI",prayThisPrayer:"🙏 Prier cette prière",prayerModalTitle:"Prière du jour",amen:"Amen 🙏"},
+    trails:{screenTitle:"Excursions en ville 🗺️",screenSubtitle:"Découvrez Edmonton — un pas à la fois",unlockedCount:"sentiers débloqués",lifetimeSteps:"pas cumulatifs",highlights:"✨ Points forts",didYouKnow:"🧠 Le saviez-vous ?",startTrail:"🚶 Commencer ce sentier",unlockAt:"🔒 Débloquer à",stepsLabel:"pas",kmLabel:"km",back:"← Retour aux sentiers",trailStarted:"🏁 Sentier commencé :"},
+    community:{screenTitle:"Marcher ensemble 🤝",screenSubtitle:"Rejoignez ou organisez des marches à Edmonton",planWalk:"+ Planifier une marche",joinWalk:"Rejoindre",joined:"✓ Inscrit(e)",planModalTitle:"📅 Planifier une marche communautaire",walkName:"Nom de la marche",walkNamePlaceholder:"ex. Marche de foi du dimanche",date:"Date",datePlaceholder:"ex. Dim 22 juin",time:"Heure",timePlaceholder:"ex. 7 h 00",meetingPoint:"Point de rencontre",meetingPlaceholder:"ex. Stationnement A, Parc Hawrelak",trail:"Sentier",maxSpots:"Places max.",postWalk:"Publier la marche ✓",cancel:"Annuler",joinedToast:"🤝 Vous avez rejoint la marche !",createdToast:"🏃 Marche créée ! Votre communauté la verra.",fillAllFields:"⚠️ Veuillez remplir tous les champs.",spotsLabel:"inscrits",hostedBy:"Animé par"},
+    fuel:{screenTitle:"Boissons énergisantes 🥤",screenSubtitle:"Boissons naturelles pour l'énergie, le sommeil et la détox",ingredients:"🥗 Ingrédients",recipe:"📋 Recette",back:"← Retour"},
+    profile:{screenTitle:"Mon profil",totalSteps:"Total des pas",distance:"Distance",badges:"Badges",activeSubscription:"✅ Actif",trialActive:"⏰ Essai gratuit",subscriptionDetail:"Pas de Grâce · 2,99 $/mois",trialDetail:"jours restants · puis 2,99 $/mois",yourProgress:"📊 Votre progression",stepGoal:"Objectif de pas",stepsPerDay:"pas/jour",city:"Ville",memberSince:"Membre depuis",trailsUnlocked:"Sentiers débloqués",communityWalks:"Marches rejointes",waterToday:"Eau aujourd'hui",glasses:"verres",earnedBadges:"🏅 Badges obtenus",signOut:"Se déconnecter",language:"Language / Langue"},
+    milestones:{earned:"badge obtenu !"},
+  }
+};
+
+const DEVOTIONALS = {
+  en:[
+    {day:1,verse:"I can do all things through Christ who strengthens me.",ref:"Philippians 4:13",reflection:"Every step you take today is powered by a strength beyond your own. You don't walk alone — God walks with you through Edmonton.",prayer:"Lord, fill my legs with Your strength and my heart with Your peace. Let each step be an act of trust in You. Amen.",theme:"Strength",emoji:"💪"},
+    {day:2,verse:"He gives strength to the weary and increases the power of the weak.",ref:"Isaiah 40:29",reflection:"On the days when the walk feels hard, God's power is perfected in weakness. Your willingness to show up is already a victory.",prayer:"Father, when I feel tired and want to quit, renew my strength. Let every step be a declaration that I trust in You. Amen.",theme:"Renewal",emoji:"🌅"},
+    {day:3,verse:"Your body is a temple of the Holy Spirit… glorify God with your body.",ref:"1 Corinthians 6:19–20",reflection:"Caring for your body is an act of worship. Every healthy choice — the walk, the water, the food — is a 'thank You' to the One who made you.",prayer:"God, thank You for this body. Help me steward it well — not out of vanity, but gratitude. Let my fitness be an offering to You. Amen.",theme:"Temple",emoji:"🙏"},
+    {day:4,verse:"Be strong and courageous. Do not be afraid, for the Lord your God will be with you wherever you go.",ref:"Joshua 1:9",reflection:"Whether walking through Hawrelak Park or a difficult season of life, God's promise is the same: He is with you. Wherever you go.",prayer:"Lord, cast out all fear from my heart today. Give me courage to keep moving forward — in my walk and in my faith. Amen.",theme:"Courage",emoji:"🦁"},
+    {day:5,verse:"Come to me, all you who are weary and burdened, and I will give you rest.",ref:"Matthew 11:28",reflection:"Rest is not weakness — it is wisdom. Jesus invites you to bring every heavy thing to Him. Let this walk be a moment of laying down burdens.",prayer:"Jesus, I come to You with my worries and my tired heart. Walk with me and carry what I cannot carry. Give me Your deep rest. Amen.",theme:"Rest",emoji:"🕊️"},
+    {day:6,verse:"The Lord directs the steps of the godly. He delights in every detail of their lives.",ref:"Psalm 37:23",reflection:"God is intimately invested in the details of your life — including your steps today. He sees every stride, every glass of water.",prayer:"Father, direct my steps today — literally and spiritually. Help me trust Your plan for my health and my future. Amen.",theme:"Guidance",emoji:"✨"},
+    {day:7,verse:"Two are better than one… If either of them falls down, one can help the other up.",ref:"Ecclesiastes 4:9–10",reflection:"Community is God's design. He never intended us to walk alone. Reach out to a fellow SOG walker today. Carry each other.",prayer:"Lord, thank You for the community around me. Help me be the kind of friend who shows up and walks alongside others. Amen.",theme:"Community",emoji:"🤝"},
+  ],
+  fr:[
+    {day:1,verse:"Je puis tout par celui qui me fortifie.",ref:"Philippiens 4:13",reflection:"Chaque pas que vous faites aujourd'hui est alimenté par une force qui dépasse la vôtre. Vous ne marchez pas seul(e) — Dieu marche avec vous dans Edmonton.",prayer:"Seigneur, remplis mes jambes de Ta force et mon cœur de Ta paix. Que chaque pas soit un acte de confiance en Toi. Amen.",theme:"Force",emoji:"💪"},
+    {day:2,verse:"Il donne de la force à celui qui est harassé, et il augmente la vigueur de celui qui est sans force.",ref:"Ésaïe 40:29",reflection:"Les jours où la marche semble difficile, la puissance de Dieu se perfectionne dans la faiblesse. Ta volonté de te présenter est déjà une victoire.",prayer:"Père, quand je me sens fatigué(e) et que je veux abandonner, renouvelle ma force. Que chaque pas soit une déclaration que je Te fais confiance. Amen.",theme:"Renouveau",emoji:"🌅"},
+    {day:3,verse:"Votre corps est le temple du Saint-Esprit… glorifiez Dieu dans votre corps.",ref:"1 Corinthiens 6:19–20",reflection:"Prendre soin de votre corps est un acte d'adoration. Chaque choix sain — la marche, l'eau, la nourriture — est une façon de dire merci à Celui qui vous a créé(e).",prayer:"Dieu, merci pour ce corps. Aide-moi à en prendre soin par gratitude. Que mon parcours fitness soit une offrande de louange. Amen.",theme:"Temple",emoji:"🙏"},
+    {day:4,verse:"Fortifie-toi et prends courage ! Ne t'effraie point car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",ref:"Josué 1:9",reflection:"Que vous marchiez dans le parc Hawrelak ou traversiez une saison difficile, la promesse de Dieu est la même : Il est avec vous.",prayer:"Seigneur, chasse toute crainte de mon cœur aujourd'hui. Donne-moi le courage d'avancer — dans ma marche et dans ma foi. Amen.",theme:"Courage",emoji:"🦁"},
+    {day:5,verse:"Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.",ref:"Matthieu 11:28",reflection:"Le repos n'est pas une faiblesse — c'est de la sagesse. Jésus vous invite à Lui apporter chaque chose lourde aujourd'hui.",prayer:"Jésus, je viens à Toi avec mes soucis et mon cœur fatigué. Marche avec moi et porte ce que je ne peux pas porter. Amen.",theme:"Repos",emoji:"🕊️"},
+    {day:6,verse:"L'Éternel affermit les pas de l'homme dont il agrée la voie et il prend plaisir à sa marche.",ref:"Psaumes 37:23",reflection:"Dieu est intimement investi dans les détails de votre vie, y compris vos pas aujourd'hui. Il voit chaque foulée, chaque verre d'eau.",prayer:"Père, dirige mes pas aujourd'hui — littéralement et spirituellement. Aide-moi à faire confiance que Tu as un plan pour ma santé et mon avenir. Amen.",theme:"Direction",emoji:"✨"},
+    {day:7,verse:"Deux valent mieux qu'un… car s'ils tombent, l'un relèvera son compagnon.",ref:"Ecclésiaste 4:9–10",reflection:"La communauté est le dessein de Dieu. Il n'a jamais voulu que nous marchions seuls. Tendez la main à un autre marcheur PDG aujourd'hui.",prayer:"Seigneur, merci pour la communauté autour de moi. Aide-moi à être le genre d'ami(e) qui se présente et marche aux côtés des autres. Amen.",theme:"Communauté",emoji:"🤝"},
+  ]
+};
+
+const TRAILS = {
+  en:[
+    {id:1,name:"River Valley Loop",emoji:"🌿",area:"River Valley",distance:5.2,steps:7400,difficulty:"Easy",color:"#2D7A4F",bg:"#E8F5EE",unlockAt:0,fact:"The North Saskatchewan River Valley spans 7,400 hectares — one of Canada's largest urban park systems.",highlights:["Hawrelak Park","Emily Murphy Park","River Lookout Points"]},
+    {id:2,name:"Whyte Ave Discovery",emoji:"🎨",area:"Old Strathcona",distance:3.8,steps:5400,difficulty:"Easy",color:"#7B2D8B",bg:"#F3E8F7",unlockAt:5000,fact:"Whyte Ave is one of Canada's most vibrant heritage streetscapes with century-old buildings and 400+ local businesses.",highlights:["Street Art Murals","Farmers' Market","Queen Elizabeth Park"]},
+    {id:3,name:"Downtown Heritage Walk",emoji:"🏛️",area:"Downtown",distance:4.5,steps:6400,difficulty:"Moderate",color:"#C4751A",bg:"#FDF3E3",unlockAt:15000,fact:"The Alberta Legislature sits on the original Fort Edmonton site, a Hudson's Bay Company trading post from 1795.",highlights:["Legislature Grounds","Art Gallery of Alberta","Churchill Square"]},
+    {id:4,name:"Mill Creek Ravine",emoji:"🦅",area:"Millcreek",distance:6.1,steps:8700,difficulty:"Moderate",color:"#1B5E20",bg:"#E3F5E4",unlockAt:30000,fact:"Mill Creek Ravine has 13 unique bridges and is home to over 200 bird species every migration season.",highlights:["Suspension Bridges","Urban Forest Canopy","Bird Watching Spots"]},
+    {id:5,name:"Fort Edmonton Frontier",emoji:"🎠",area:"West Edmonton",distance:4.2,steps:6000,difficulty:"Easy",color:"#8D2E00",bg:"#FBE9E4",unlockAt:50000,fact:"Fort Edmonton Park is North America's largest living history museum with 150+ restored buildings.",highlights:["Historic Fort Replica","Quesnell Bridge","Terwillegar Trail"]},
+    {id:6,name:"Capilano Bridge Challenge",emoji:"🌉",area:"East Edmonton",distance:7.8,steps:11100,difficulty:"Hard",color:"#1565C0",bg:"#E3F0FB",unlockAt:80000,fact:"The Capilano Bridge spans 200 metres across the North Saskatchewan River — one of Edmonton's most dramatic walks.",highlights:["Capilano Bridge","Rundle Park","Beverly Ravine Trail"]},
+  ],
+  fr:[
+    {id:1,name:"Boucle de la Vallée de la rivière",emoji:"🌿",area:"Vallée de la rivière",distance:5.2,steps:7400,difficulty:"Easy",color:"#2D7A4F",bg:"#E8F5EE",unlockAt:0,fact:"La vallée de la rivière Saskatchewan-Nord s'étend sur 7 400 hectares — l'un des plus grands systèmes de parcs urbains du Canada.",highlights:["Parc Hawrelak","Parc Emily Murphy","Points de vue sur la rivière"]},
+    {id:2,name:"Découverte de l'avenue Whyte",emoji:"🎨",area:"Vieux-Strathcona",distance:3.8,steps:5400,difficulty:"Easy",color:"#7B2D8B",bg:"#F3E8F7",unlockAt:5000,fact:"L'avenue Whyte est l'un des paysages de rue patrimoniaux les plus animés du Canada, bordé de bâtiments centenaires.",highlights:["Murales de rue","Marché fermier de Strathcona","Parc Queen Elizabeth"]},
+    {id:3,name:"Promenade du patrimoine du centre-ville",emoji:"🏛️",area:"Centre-ville",distance:4.5,steps:6400,difficulty:"Moderate",color:"#C4751A",bg:"#FDF3E3",unlockAt:15000,fact:"L'Assemblée législative de l'Alberta se trouve sur le site original du Fort Edmonton, fondé par la CBH en 1795.",highlights:["Terrains de l'Assemblée législative","Galerie d'art de l'Alberta","Place Churchill"]},
+    {id:4,name:"Ravin de Mill Creek",emoji:"🦅",area:"Millcreek",distance:6.1,steps:8700,difficulty:"Moderate",color:"#1B5E20",bg:"#E3F5E4",unlockAt:30000,fact:"Le ravin de Mill Creek compte 13 ponts uniques et accueille plus de 200 espèces d'oiseaux chaque saison de migration.",highlights:["Ponts suspendus","Canopée forestière urbaine","Plateformes d'observation"]},
+    {id:5,name:"Frontière du Fort Edmonton",emoji:"🎠",area:"Ouest d'Edmonton",distance:4.2,steps:6000,difficulty:"Easy",color:"#8D2E00",bg:"#FBE9E4",unlockAt:50000,fact:"Le parc du Fort Edmonton est le plus grand musée d'histoire vivante en Amérique du Nord avec plus de 150 bâtiments restaurés.",highlights:["Réplique du fort historique","Pont Quesnell","Passerelle Terwillegar"]},
+    {id:6,name:"Défi du pont Capilano",emoji:"🌉",area:"Est d'Edmonton",distance:7.8,steps:11100,difficulty:"Hard",color:"#1565C0",bg:"#E3F0FB",unlockAt:80000,fact:"Le pont Capilano enjambe 200 mètres au-dessus de la rivière Saskatchewan-Nord — l'une des marches les plus spectaculaires d'Edmonton.",highlights:["Pont piétonnier Capilano","Parc Rundle","Sentier du ravin Beverly"]},
+  ]
+};
+
+const MILESTONES = {
+  en:[
+    {steps:5000,title:"First Steps of Grace",emoji:"👟",reward:"Unlock Whyte Ave Trail"},
+    {steps:10000,title:"Daily Faithful",emoji:"⭐",reward:"10K Club Badge"},
+    {steps:15000,title:"City Explorer",emoji:"🗺️",reward:"Unlock Downtown Walk"},
+    {steps:30000,title:"Ravine Ranger",emoji:"🦅",reward:"Unlock Mill Creek"},
+    {steps:50000,title:"Edmonton Pilgrim",emoji:"🏙️",reward:"Unlock Fort Edmonton"},
+    {steps:80000,title:"Iron Walker",emoji:"🏅",reward:"Unlock Capilano Trail"},
+    {steps:100000,title:"Grace Champion",emoji:"👑",reward:"Hall of Grace — All Time"},
+  ],
+  fr:[
+    {steps:5000,title:"Premiers pas de grâce",emoji:"👟",reward:"Débloque le sentier Whyte"},
+    {steps:10000,title:"Fidèle quotidien",emoji:"⭐",reward:"Badge Club 10K"},
+    {steps:15000,title:"Explorateur de la ville",emoji:"🗺️",reward:"Débloque la marche du centre-ville"},
+    {steps:30000,title:"Ranger du ravin",emoji:"🦅",reward:"Débloque Mill Creek"},
+    {steps:50000,title:"Pèlerin d'Edmonton",emoji:"🏙️",reward:"Débloque Fort Edmonton"},
+    {steps:80000,title:"Marcheur de fer",emoji:"🏅",reward:"Débloque le sentier Capilano"},
+    {steps:100000,title:"Champion de la Grâce",emoji:"👑",reward:"Temple de la Grâce — Tous les temps"},
+  ]
+};
+
+const DRINKS = {
+  en:[
+    {id:"gp",name:"Green Power",emoji:"🥦",ingredients:["Fresh spinach (1 cup)","Green apple (1)","Cucumber (½)","Lemon juice (1 lemon)","Fresh ginger (1 tsp)"],benefits:["Energy boost","Detox","Anti-inflammatory"],bestFor:"Pre-walk fuel",color:"#2D7A4F",bg:"#E8F5EE",recipe:"Blend 1 cup spinach, 1 green apple, ½ cucumber, juice of 1 lemon, 1 tsp grated ginger. Add ½ cup cold water and blend smooth."},
+    {id:"sg",name:"Sunset Glow",emoji:"🥕",ingredients:["Carrots (3 large)","Oranges (2)","Turmeric (½ tsp)","Mango (½ cup)","Coconut water (200ml)"],benefits:["Vitamin C","Joint health","Immune boost"],bestFor:"Post-walk recovery",color:"#C4751A",bg:"#FDF3E3",recipe:"Juice 3 carrots and 2 oranges. Add ½ cup mango, ½ tsp turmeric, 200ml coconut water. Blend smooth. Serve over ice."},
+    {id:"bs",name:"Berry Sleep",emoji:"🫐",ingredients:["Blueberries (½ cup)","Tart cherries (½ cup)","Banana (1 ripe)","Almond milk (200ml)","Raw honey (1 tsp)"],benefits:["Better sleep","Recovery","Antioxidants"],bestFor:"Evening wind-down",color:"#5C2D91",bg:"#F0E6FA",recipe:"Blend ½ cup blueberries, ½ cup tart cherries, 1 ripe banana, 200ml almond milk, 1 tsp honey. Drink 1 hour before bed."},
+    {id:"bi",name:"Beet It",emoji:"🫚",ingredients:["Beetroot (1 medium)","Apples (2)","Celery stalks (2)","Ginger (1 tsp)","Lemon juice (½ lemon)"],benefits:["Stamina","Blood pressure","Liver detox"],bestFor:"Long walk endurance",color:"#8B1A1A",bg:"#FAEAEA",recipe:"Juice 1 beetroot, 2 apples, 2 celery stalks, 1 tsp ginger, juice of ½ lemon. Drink 30 min before your walk."},
+    {id:"cb",name:"Citrus Burst",emoji:"🍊",ingredients:["Pink grapefruit (1)","Oranges (2)","Pineapple rings (2)","Fresh mint","Chia seeds (1 tsp)"],benefits:["Hydration","Fat metabolism","Vitamin C"],bestFor:"Mid-walk refresh",color:"#D84315",bg:"#FBE9E7",recipe:"Juice grapefruit and oranges. Blend with pineapple and mint. Pour in a bottle, stir in chia seeds. Ideal for carrying on trails."},
+    {id:"gs",name:"Grace Serenity",emoji:"🍵",ingredients:["Matcha powder (1 tsp)","Ripe banana (1)","Coconut milk (200ml)","Raw honey (1 tsp)","Spirulina (½ tsp, optional)"],benefits:["Focus & calm","Sustained energy","Plant protein"],bestFor:"Morning devotion fuel",color:"#1B5E20",bg:"#E3F5E4",recipe:"Blend 1 tsp matcha, 1 banana, 200ml coconut milk, 1 tsp honey, ½ tsp spirulina. Perfect alongside your morning prayer time."},
+  ],
+  fr:[
+    {id:"gp",name:"Puissance verte",emoji:"🥦",ingredients:["Épinards frais (1 tasse)","Pomme verte (1)","Concombre (½)","Jus de citron (1 citron)","Gingembre frais (1 c. à thé)"],benefits:["Regain d'énergie","Détox","Anti-inflammatoire"],bestFor:"Carburant avant la marche",color:"#2D7A4F",bg:"#E8F5EE",recipe:"Mélangez 1 tasse d'épinards, 1 pomme verte, ½ concombre, jus d'un citron, 1 c. à thé de gingembre râpé. Ajoutez ½ tasse d'eau froide."},
+    {id:"sg",name:"Lueur du coucher",emoji:"🥕",ingredients:["Carottes (3 grosses)","Oranges (2)","Curcuma (½ c. à thé)","Mangue (½ tasse)","Eau de coco (200 ml)"],benefits:["Vitamine C","Santé des articulations","Boost immunitaire"],bestFor:"Récupération après la marche",color:"#C4751A",bg:"#FDF3E3",recipe:"Pressez 3 carottes et 2 oranges. Ajoutez ½ tasse de mangue, ½ c. à thé de curcuma, 200 ml d'eau de coco. Mixez et servez sur glace."},
+    {id:"bs",name:"Sérénité aux baies",emoji:"🫐",ingredients:["Bleuets (½ tasse)","Cerises acidulées (½ tasse)","Banane mûre (1)","Lait d'amande (200 ml)","Miel brut (1 c. à thé)"],benefits:["Meilleur sommeil","Récupération","Antioxydants"],bestFor:"Détente du soir",color:"#5C2D91",bg:"#F0E6FA",recipe:"Mixez ½ tasse de bleuets, ½ tasse de cerises, 1 banane, 200 ml de lait d'amande, 1 c. à thé de miel. À boire 1 heure avant le coucher."},
+    {id:"bi",name:"Force de betterave",emoji:"🫚",ingredients:["Betterave moyenne (1)","Pommes (2)","Branches de céleri (2)","Gingembre (1 c. à thé)","Jus de citron (½ citron)"],benefits:["Endurance","Tension artérielle","Détox du foie"],bestFor:"Endurance pour longues marches",color:"#8B1A1A",bg:"#FAEAEA",recipe:"Pressez 1 betterave, 2 pommes, 2 branches de céleri, 1 c. à thé de gingembre, jus de ½ citron. Boire 30 min avant la marche."},
+    {id:"cb",name:"Éclat d'agrumes",emoji:"🍊",ingredients:["Pamplemousse rose (1)","Oranges (2)","Rondelles d'ananas (2)","Menthe fraîche","Graines de chia (1 c. à thé)"],benefits:["Hydratation","Métabolisme","Vitamine C"],bestFor:"Rafraîchissement en cours de marche",color:"#D84315",bg:"#FBE9E7",recipe:"Pressez le pamplemousse et les oranges. Mixez avec l'ananas et la menthe. Versez dans une bouteille, ajoutez les graines de chia."},
+    {id:"gs",name:"Sérénité de grâce",emoji:"🍵",ingredients:["Poudre de matcha (1 c. à thé)","Banane mûre (1)","Lait de coco (200 ml)","Miel brut (1 c. à thé)","Spiruline (½ c. à thé, facultatif)"],benefits:["Concentration et calme","Énergie durable","Protéines végétales"],bestFor:"Carburant pour la dévotion du matin",color:"#1B5E20",bg:"#E3F5E4",recipe:"Mixez 1 c. à thé de matcha, 1 banane, 200 ml de lait de coco, 1 c. à thé de miel, ½ c. à thé de spiruline. Parfait avec votre temps de prière."},
+  ]
+};
+
+const COMMUNITY_WALKS = [
+  {id:1,title_en:"Sunday Morning River Stroll",title_fr:"Promenade dominicale sur la rivière",host:"Sarah M.",hostEmoji:"👩‍🦱",date:"Sun Jun 15",time:"7:00 AM",trail_en:"River Valley Loop",trail_fr:"Boucle de la Vallée de la rivière",spots:8,joined:3,location:"Hawrelak Park Parking Lot",tags_en:["Faith","Beginner-friendly"],tags_fr:["Foi","Débutants bienvenus"]},
+  {id:2,title_en:"Midweek Grace Walk",title_fr:"Marche de grâce en milieu de semaine",host:"Pastor David",hostEmoji:"👨‍💼",date:"Wed Jun 11",time:"6:30 PM",trail_en:"Whyte Ave Discovery",trail_fr:"Découverte de l'avenue Whyte",spots:12,joined:7,location:"Whyte Ave & 104 St",tags_en:["Prayer walk","All levels"],tags_fr:["Marche de prière","Tous niveaux"]},
+  {id:3,title_en:"Women of Faith Walk",title_fr:"Marche des Femmes de Foi",host:"Miriam K.",hostEmoji:"👩‍🦳",date:"Fri Jun 13",time:"8:00 AM",trail_en:"Mill Creek Ravine",trail_fr:"Ravin de Mill Creek",spots:10,joined:5,location:"Mill Creek Park entrance",tags_en:["Women only","Nature"],tags_fr:["Femmes seulement","Nature"]},
+  {id:4,title_en:"Youth Fitness Mission",title_fr:"Mission fitness jeunesse",host:"Coach André",hostEmoji:"👨‍🏫",date:"Sat Jun 14",time:"9:00 AM",trail_en:"Downtown Heritage Walk",trail_fr:"Promenade du patrimoine du centre-ville",spots:15,joined:9,location:"Legislature Grounds",tags_en:["Youth","High energy"],tags_fr:["Jeunesse","Haute énergie"]},
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let lang = localStorage.getItem('sog_lang') || (navigator.language||'en').startsWith('fr') ? 'fr' : 'en';
+let user = JSON.parse(localStorage.getItem('sog_user')||'null');
+let steps = parseInt(localStorage.getItem('sog_steps')||'0');
+let water = parseInt(localStorage.getItem('sog_water_'+today())||'0');
+let tracking = false;
+let simInterval = null;
+let earnedBadges = JSON.parse(localStorage.getItem('sog_badges')||'[]');
+let joinedWalks = JSON.parse(localStorage.getItem('sog_joined_walks')||'[]');
+let communityWalks = JSON.parse(localStorage.getItem('sog_walks')||JSON.stringify(COMMUNITY_WALKS));
+let currentTab = 'home';
+let deferredInstall = null;
+let weekData = JSON.parse(localStorage.getItem('sog_week')||'[3200,7800,10200,6500,11300,8900,0]');
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function t(path){ 
+  const parts = path.split('.');
+  let v = T[lang]||T.en;
+  for(const p of parts){ v = v?.[p]; if(v===undefined) break; }
+  return v ?? path;
+}
+function stepsToKm(s){ return (s*0.000762).toFixed(2); }
+function stepsToKcal(s){ return Math.round(s*0.04); }
+function initials(name){ return (name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function greet(){
+  const h=new Date().getHours();
+  if(h<12) return t('home.greeting');
+  if(h<18) return t('home.greetingAfternoon');
+  return t('home.greetingEvening');
+}
+function devDay(){ return new Date().getDay()%7; }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════════════════════════
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// i18n APPLY
+// ═══════════════════════════════════════════════════════════════════════════
+function applyI18n(){
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const v = t(el.dataset.i);
+    if(typeof v==='string') el.textContent = v;
+  });
+  document.querySelectorAll('[data-ph]').forEach(el=>{
+    el.placeholder = t(el.dataset.ph)||'';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════════════════════════════
+let obStep = 0;
+function renderOnboarding(){
+  const slides = T[lang].onboarding.slides;
+  const body = document.getElementById('ob-body');
+  const s = slides[obStep];
+  body.innerHTML = `<div class="ob-emoji">${s.emoji}</div><div class="ob-title">${s.title}</div><div class="ob-sub">${s.sub}</div>`;
+  
+  const dots = document.getElementById('ob-dots');
+  dots.innerHTML = slides.map((_,i)=>`<div class="ob-dot${i===obStep?' active':''}"></div>`).join('');
+  
+  const nextBtn = document.getElementById('ob-next-btn');
+  const loginBtn = document.getElementById('ob-login-btn');
+  
+  if(obStep < slides.length-1){
+    nextBtn.textContent = t('onboarding.continue');
+    nextBtn.onclick = ()=>{ obStep++; renderOnboarding(); };
+    loginBtn.classList.add('hidden');
+  } else {
+    nextBtn.textContent = t('onboarding.createAccount');
+    nextBtn.onclick = ()=>show('register');
+    loginBtn.textContent = t('onboarding.alreadyHaveAccount');
+    loginBtn.classList.remove('hidden');
+    loginBtn.onclick = ()=>show('login');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════════════════════
+document.getElementById('reg-submit').onclick = ()=>{
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pw=document.getElementById('reg-pw').value;
+  const city=document.getElementById('reg-city').value.trim()||'Edmonton';
+  const goal=document.getElementById('reg-goal').value;
+  const err=document.getElementById('reg-error');
+  if(!name||!email||!pw){ err.textContent=t('auth.errorFillAll'); err.classList.add('show'); return; }
+  if(pw.length<6){ err.textContent=t('auth.errorPasswordLength'); err.classList.add('show'); return; }
+  err.classList.remove('show');
+  user={name,email,city,goal:parseInt(goal),joinDate:new Date().toLocaleDateString(),trialStart:Date.now(),subscribed:false};
+  localStorage.setItem('sog_user',JSON.stringify(user));
+  document.getElementById('trial-name').textContent=name.split(' ')[0];
+  renderTrialFeatures();
+  show('trial');
+};
+
+document.getElementById('login-submit').onclick = ()=>{
+  const email=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-pw').value;
+  const err=document.getElementById('login-error');
+  if(!email||!pw){ err.textContent=t('auth.errorLoginFailed'); err.classList.add('show'); return; }
+  err.classList.remove('show');
+  user={name:email.split('@')[0],email,city:'Edmonton',goal:10000,joinDate:new Date().toLocaleDateString(),trialStart:Date.now(),subscribed:true};
+  localStorage.setItem('sog_user',JSON.stringify(user));
+  enterApp();
+};
+
+function renderTrialFeatures(){
+  const feats=T[lang].trial.features;
+  document.getElementById('trial-features').innerHTML=feats.map(f=>`<div class="feature-row"><span class="feature-check">✓</span><span class="feature-text">${f}</span></div>`).join('');
+}
+
+document.getElementById('start-trial-btn').onclick = ()=> enterApp();
+
+function enterApp(){
+  weekData[6]=steps;
+  localStorage.setItem('sog_week',JSON.stringify(weekData));
+  show('main-app');
+  renderAll();
+  showInstallBanner();
+}
+
+function signOut(){
+  tracking=false; clearInterval(simInterval);
+  user=null; localStorage.removeItem('sog_user');
+  obStep=0; renderOnboarding(); show('onboard');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP TRACKING
+// ═══════════════════════════════════════════════════════════════════════════
+function toggleTracking(){
+  tracking=!tracking;
+  const btn=document.getElementById('start-btn');
+  if(tracking){
+    btn.textContent=t('home.stopWalking');
+    btn.className='start-btn active';
+    simInterval=setInterval(()=>{
+      const inc=Math.floor(Math.random()*8+3);
+      steps+=inc;
+      weekData[6]=steps;
+      localStorage.setItem('sog_steps',steps);
+      localStorage.setItem('sog_week',JSON.stringify(weekData));
+      updateStepUI();
+      checkMilestones();
+    },300);
+  } else {
+    btn.textContent=t('home.startWalking');
+    btn.className='start-btn idle';
+    clearInterval(simInterval);
+  }
+}
+
+function updateStepUI(){
+  const goal=user?.goal||10000;
+  const pct=Math.min(100,Math.round(steps/goal*100));
+  const circ=2*Math.PI*37; const dash=(pct/100)*circ;
+  document.getElementById('h-steps').textContent=steps.toLocaleString();
+  document.getElementById('h-km').textContent=stepsToKm(steps);
+  document.getElementById('h-cal').textContent=stepsToKcal(steps);
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('ring-arc').setAttribute('stroke-dasharray',`${dash} ${circ}`);
+  document.getElementById('h-step-detail').textContent=`${steps.toLocaleString()} / ${goal.toLocaleString()} ${t('home.steps')}`;
+  document.getElementById('p-steps').textContent=steps.toLocaleString();
+  document.getElementById('p-km').textContent=stepsToKm(steps)+' km';
+  const nextM=getMilestones().find(m=>steps<m.steps);
+  if(nextM) document.getElementById('h-next-txt').textContent=`${t('home.nextMilestone')} ${nextM.emoji} ${nextM.title}`;
+  // week bar
+  renderWeekChart();
+}
+
+function checkMilestones(){
+  getMilestones().forEach(m=>{
+    if(steps>=m.steps && !earnedBadges.includes(m.steps)){
+      earnedBadges.push(m.steps);
+      localStorage.setItem('sog_badges',JSON.stringify(earnedBadges));
+      toast(`${m.emoji} ${m.title}! ${m.reward}`,'#7C5CBF');
+      document.getElementById('p-badges').textContent=earnedBadges.length;
+      renderBadges();
+    }
+  });
+}
+
+function getMilestones(){ return MILESTONES[lang]||MILESTONES.en; }
+function getTrails(){ return TRAILS[lang]||TRAILS.en; }
+function getDrinks(){ return DRINKS[lang]||DRINKS.en; }
+function getDevotionals(){ return DEVOTIONALS[lang]||DEVOTIONALS.en; }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// WATER
+// ═══════════════════════════════════════════════════════════════════════════
+function addWater(){
+  if(water>=8) return;
+  water++;
+  localStorage.setItem('sog_water_'+today(),water);
+  renderWater();
+  if(water===8) toast(t('home.waterGoalReached'),'#1565C0');
+}
+function renderWater(){
+  document.getElementById('h-water-prog').textContent=`${water} ${t('common_of')||'/'} 8 ${t('home.waterProgress')}`;
+  document.getElementById('h-glasses').innerHTML=Array.from({length:8},(_,i)=>`<div class="glass${i<water?' full':''}"></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// WEEK CHART
+// ═══════════════════════════════════════════════════════════════════════════
+function renderWeekChart(){
+  const days=['M','T','W','T','F','S',t('home.today')];
+  const max=Math.max(...weekData,1);
+  document.getElementById('h-week').innerHTML=weekData.map((v,i)=>{
+    const h=Math.max(4,Math.round((v/max)*54));
+    const isT=i===6;
+    const label=v>=1000?`${(v/1000).toFixed(1)}k`:v;
+    return `<div class="bar-col"><div class="bar-val">${label}</div><div class="bar-fill" style="height:${h}px;background:${isT?'linear-gradient(180deg,#9C7ED4,#4A2C8A)':'#D4C8F0'}"></div><div class="bar-lbl" style="color:${isT?'var(--purple)':'#aaa'};font-weight:${isT?700:400}">${days[i]}</div></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DEVOTIONAL
+// ═══════════════════════════════════════════════════════════════════════════
+function renderHomeDevotional(){
+  const d=getDevotionals()[devDay()];
+  document.getElementById('h-devo-eyebrow').textContent=`${t('home.todaysWord')} · ${d.theme}`;
+  document.getElementById('h-devo-verse').textContent=`"${d.verse}"`;
+  document.getElementById('h-devo-ref').textContent=d.ref;
+  document.getElementById('h-devo-reflect').textContent=d.reflection;
+}
+
+function openPrayer(){
+  const d=getDevotionals()[devDay()];
+  document.getElementById('pm-emoji').textContent=d.emoji;
+  document.getElementById('pm-theme').textContent=`${t('devotional.prayerModalTitle')} · ${d.theme}`;
+  document.getElementById('pm-verse').textContent=`"${d.verse}"`;
+  document.getElementById('pm-ref').textContent='— '+d.ref;
+  document.getElementById('pm-prayer').textContent=d.prayer;
+  document.getElementById('prayer-modal').classList.add('open');
+}
+function closePrayer(){ document.getElementById('prayer-modal').classList.remove('open'); }
+
+function renderDevoTab(){
+  const devos=getDevotionals();
+  const today=devDay();
+  document.getElementById('devo-list').innerHTML=devos.map((d,i)=>{
+    const isT=i===today;
+    return `<div class="devo-item${isT?' today':''}" style="border:1.5px solid ${isT?'#4A3380':'#F0EBF8'}">
+      ${isT?`<span class="today-badge">${t('devotional.todayLabel')}</span><br>`:''}
+      <span class="theme-pill">${d.emoji} ${d.theme}</span>
+      <p style="font-style:italic;font-size:14px;line-height:1.65;font-family:Georgia,serif;color:${isT?'var(--lilac)':'#333'};margin-bottom:4px">"${d.verse}"</p>
+      <p style="font-size:12px;color:${isT?'var(--mauve)':'#999'};margin-bottom:8px">${d.ref}</p>
+      <p style="font-size:12px;line-height:1.7;color:${isT?'var(--muted)':'#777'};margin-bottom:${isT?14:0}px">${d.reflection}</p>
+      ${isT?`<button class="pray-btn" onclick="openPrayer()">${t('devotional.prayThisPrayer')}</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRAILS
+// ═══════════════════════════════════════════════════════════════════════════
+function renderTrails(){
+  const trails=getTrails();
+  document.getElementById('t-unlocked').textContent=`${trails.filter(tr=>steps>=tr.unlockAt).length}/${trails.length} ${t('trails.unlockedCount')} · ${steps.toLocaleString()} ${t('trails.lifetimeSteps')}`;
+  document.getElementById('trail-list').innerHTML=trails.map(tr=>{
+    const unlocked=steps>=tr.unlockAt;
+    const diffColor=tr.difficulty==='Easy'?'#4CAF50':tr.difficulty==='Moderate'?'#FF9800':'#F44336';
+    return `<div class="trail-card${unlocked?'':' locked'}" style="background:${unlocked?tr.bg:'#F5F5F5'};border-color:${unlocked?tr.color+'22':'#E0E0E0'}" onclick="${unlocked?`openTrailDetail(${tr.id})`:''}"}>
+      <div class="trail-emoji">${unlocked?tr.emoji:'🔒'}</div>
+      <div class="trail-info">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="trail-name" style="color:${unlocked?tr.color:'#999'}">${tr.name}</div>
+          <div class="diff-pill" style="background:${diffColor}">${tr.difficulty}</div>
+        </div>
+        <div class="trail-meta">${tr.area} · ${tr.distance} ${t('trails.kmLabel')} · ${tr.steps.toLocaleString()} ${t('trails.stepsLabel')}</div>
+        ${!unlocked?`<div class="trail-lock">${t('trails.unlockAt')} ${tr.unlockAt.toLocaleString()} ${t('trails.stepsLabel')}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openTrailDetail(id){
+  const tr=getTrails().find(t=>t.id===id);
+  if(!tr) return;
+  document.getElementById('trail-list-view').style.display='none';
+  document.getElementById('trail-detail-view').style.display='block';
+  const diffColor=tr.difficulty==='Easy'?'#4CAF50':tr.difficulty==='Moderate'?'#FF9800':'#F44336';
+  document.getElementById('trail-detail-content').innerHTML=`
+    <div class="trail-detail-hero" style="background:${tr.bg};border:1.5px solid ${tr.color}22">
+      <div style="font-size:52px;margin-bottom:8px">${tr.emoji}</div>
+      <h2 style="color:${tr.color};font-size:22px;font-family:Georgia,serif;margin-bottom:4px">${tr.name}</h2>
+      <p style="color:#666;font-size:13px;margin-bottom:14px">${tr.area}</p>
+      <div class="trail-stat-row">
+        <div class="trail-stat"><div class="trail-stat-icon">📍</div><div class="trail-stat-val">${tr.distance} ${t('trails.kmLabel')}</div></div>
+        <div class="trail-stat"><div class="trail-stat-icon">👟</div><div class="trail-stat-val">${tr.steps.toLocaleString()} ${t('trails.stepsLabel')}</div></div>
+        <div class="trail-stat"><div class="trail-stat-icon">⚡</div><div class="trail-stat-val" style="color:${diffColor}">${tr.difficulty}</div></div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+      <p style="font-weight:700;color:#333;margin-bottom:10px">${t('trails.highlights')}</p>
+      ${tr.highlights.map(h=>`<div class="highlight-row"><div class="highlight-dot" style="background:${tr.color}"></div><span style="font-size:14px;color:#444">${h}</span></div>`).join('')}
+    </div>
+    <div class="fact-box">
+      <div class="fact-label">${t('trails.didYouKnow')}</div>
+      <div class="fact-text">${tr.fact}</div>
+    </div>
+    <button onclick="startTrail('${tr.name}')" style="width:100%;padding:15px;background:linear-gradient(135deg,${tr.color},${tr.color}BB);border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:800;cursor:pointer">${t('trails.startTrail')}</button>
+  `;
+  document.getElementById('main-scroll').scrollTop=0;
+}
+
+function closeTrailDetail(){
+  document.getElementById('trail-list-view').style.display='block';
+  document.getElementById('trail-detail-view').style.display='none';
+}
+
+function startTrail(name){
+  tracking=true;
+  const btn=document.getElementById('start-btn');
+  btn.textContent=t('home.stopWalking'); btn.className='start-btn active';
+  simInterval && clearInterval(simInterval);
+  simInterval=setInterval(()=>{
+    steps+=Math.floor(Math.random()*8+3);
+    weekData[6]=steps;
+    localStorage.setItem('sog_steps',steps);
+    localStorage.setItem('sog_week',JSON.stringify(weekData));
+    updateStepUI(); checkMilestones();
+  },300);
+  closeTrailDetail();
+  switchTab('home');
+  toast(`${t('trails.trailStarted')} ${name}`,'#7C5CBF');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMMUNITY
+// ═══════════════════════════════════════════════════════════════════════════
+function renderCommunity(){
+  const isFr=lang==='fr';
+  // Populate trail select
+  const sel=document.getElementById('cw-trail');
+  sel.innerHTML=getTrails().map(tr=>`<option value="${tr.name}">${tr.name}</option>`).join('');
+
+  document.getElementById('walk-list').innerHTML=communityWalks.map(w=>{
+    const joined=joinedWalks.includes(w.id);
+    const title=isFr?(w.title_fr||w.title_en):w.title_en;
+    const trail=isFr?(w.trail_fr||w.trail_en):w.trail_en;
+    const tags=isFr?(w.tags_fr||w.tags_en):w.tags_en;
+    return `<div class="walk-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div style="flex:1">
+          <div class="walk-title">${title}</div>
+          <div class="host-row"><span class="host-avatar">${w.hostEmoji||'🙋'}</span><span class="host-name">${t('community.hostedBy')} <b>${w.host}</b></span></div>
+        </div>
+        <button class="join-btn ${joined?'joined':'not-joined'}" onclick="joinWalk(${w.id})">${joined?t('community.joined'):t('community.joinWalk')}</button>
+      </div>
+      <div class="walk-meta-row">
+        <div class="walk-meta-item">📅 ${w.date} · ${w.time}</div>
+        <div class="walk-meta-item">📍 ${w.location}</div>
+        <div class="walk-meta-item">🗺️ ${trail}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="walk-tags">${tags.map(tag=>`<span class="walk-tag">${tag}</span>`).join('')}</div>
+        <span class="walk-spots">${w.joined}/${w.spots} ${t('community.spotsLabel')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCreateWalk(){
+  const f=document.getElementById('create-walk-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+
+function submitWalk(){
+  const title=document.getElementById('cw-title').value.trim();
+  const date=document.getElementById('cw-date').value.trim();
+  const time=document.getElementById('cw-time').value.trim();
+  const loc=document.getElementById('cw-loc').value.trim();
+  const trail=document.getElementById('cw-trail').value;
+  if(!title||!date||!time||!loc){ toast(t('community.fillAllFields'),'#E53935'); return; }
+  const w={id:Date.now(),title_en:title,title_fr:title,host:user?.name||'You',hostEmoji:'🙋',date,time,trail_en:trail,trail_fr:trail,spots:10,joined:1,location:loc,tags_en:['Community','New'],tags_fr:['Communauté','Nouveau']};
+  communityWalks=[w,...communityWalks];
+  joinedWalks.push(w.id);
+  localStorage.setItem('sog_walks',JSON.stringify(communityWalks));
+  localStorage.setItem('sog_joined_walks',JSON.stringify(joinedWalks));
+  toggleCreateWalk();
+  ['cw-title','cw-date','cw-time','cw-loc'].forEach(id=>document.getElementById(id).value='');
+  renderCommunity();
+  toast(t('community.createdToast'),'#2D7A4F');
+}
+
+function joinWalk(id){
+  if(joinedWalks.includes(id)){
+    joinedWalks=joinedWalks.filter(x=>x!==id);
+  } else {
+    joinedWalks.push(id);
+    toast(t('community.joinedToast'),'#2D7A4F');
+  }
+  localStorage.setItem('sog_joined_walks',JSON.stringify(joinedWalks));
+  renderCommunity();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FUEL / DRINKS
+// ═══════════════════════════════════════════════════════════════════════════
+function renderDrinks(){
+  document.getElementById('drinks-grid').innerHTML=getDrinks().map(d=>`
+    <div class="drink-card" style="background:${d.bg};border-color:${d.color}22" onclick="openDrinkDetail('${d.id}')">
+      <div class="drink-emoji">${d.emoji}</div>
+      <div class="drink-name" style="color:${d.color}">${d.name}</div>
+      <div class="drink-best">${d.bestFor}</div>
+      <div class="benefit-pills">${d.benefits.slice(0,2).map(b=>`<span class="benefit-pill" style="background:${d.color}22;color:${d.color}">${b}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function openDrinkDetail(id){
+  const d=getDrinks().find(x=>x.id===id);
+  if(!d) return;
+  document.getElementById('fuel-list-view').style.display='none';
+  document.getElementById('fuel-detail-view').style.display='block';
+  document.getElementById('drink-detail-content').innerHTML=`
+    <div class="drink-detail-hero" style="background:${d.bg}">
+      <div style="font-size:64px;margin-bottom:8px">${d.emoji}</div>
+      <div class="drink-detail-title" style="color:${d.color}">${d.name}</div>
+      <div class="drink-detail-best">${d.bestFor}</div>
+      <div class="benefit-pills" style="justify-content:center">${d.benefits.map(b=>`<span class="benefit-pill" style="background:${d.color}22;color:${d.color}">${b}</span>`).join('')}</div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+      <p style="font-weight:700;color:#333;margin-bottom:10px">${t('fuel.ingredients')}</p>
+      ${d.ingredients.map(ing=>`<div class="ingr-row"><div class="ingr-dot" style="background:${d.color}"></div><span style="font-size:14px;color:#444">${ing}</span></div>`).join('')}
+    </div>
+    <div style="background:#FAFAFA;border-radius:16px;padding:16px">
+      <p style="font-weight:700;color:#333;margin-bottom:8px">${t('fuel.recipe')}</p>
+      <p style="color:#555;font-size:14px;line-height:1.7">${d.recipe}</p>
+    </div>`;
+  document.getElementById('main-scroll').scrollTop=0;
+}
+
+function closeDrinkDetail(){
+  document.getElementById('fuel-list-view').style.display='block';
+  document.getElementById('fuel-detail-view').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderProfile(){
+  const u=user||{name:'Walker',email:'',city:'Edmonton',goal:10000,joinDate:'Today'};
+  document.getElementById('p-avatar').textContent=initials(u.name);
+  document.getElementById('h-avatar').textContent=initials(u.name);
+  document.getElementById('p-name').textContent=u.name;
+  document.getElementById('p-email').textContent=u.email;
+  document.getElementById('p-steps').textContent=steps.toLocaleString();
+  document.getElementById('p-km').textContent=stepsToKm(steps)+' km';
+  document.getElementById('p-badges').textContent=earnedBadges.length;
+  
+  const trialDays=Math.max(0,Math.ceil((3*864e5-(Date.now()-(u.trialStart||Date.now())))/864e5));
+  const subEl=document.getElementById('p-sub-status');
+  if(u.subscribed){
+    subEl.className='sub-status sub-active';
+    subEl.innerHTML=`<div><div class="sub-label" style="color:#2E7D32">${t('profile.activeSubscription')}</div><div class="sub-detail">${t('profile.subscriptionDetail')}</div></div>`;
+  } else {
+    subEl.className='sub-status sub-trial';
+    subEl.innerHTML=`<div><div class="sub-label" style="color:#E65100">${t('profile.trialActive')}</div><div class="sub-detail">${trialDays} ${t('trial.daysRemaining')}</div></div><button onclick="show('trial')" style="background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:12px;color:var(--night);padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">${t('trial.subscribe')}</button>`;
+  }
+
+  document.getElementById('p-info-rows').innerHTML=[
+    [t('profile.stepGoal'),`${(u.goal||10000).toLocaleString()} ${t('profile.stepsPerDay')}`],
+    [t('profile.city'),u.city||'Edmonton'],
+    [t('profile.memberSince'),u.joinDate||t('profile.today')],
+    [t('profile.trailsUnlocked'),`${getTrails().filter(tr=>steps>=tr.unlockAt).length} / ${getTrails().length}`],
+    [t('profile.communityWalks'),`${joinedWalks.length}`],
+    [t('profile.waterToday'),`${water} / 8 ${t('profile.glasses')}`],
+  ].map(([k,v])=>`<div class="info-row"><span class="info-key">${k}</span><span class="info-val">${v}</span></div>`).join('');
+
+  document.getElementById('lang-en').className='lang-opt'+(lang==='en'?' active':'');
+  document.getElementById('lang-fr').className='lang-opt'+(lang==='fr'?' active':'');
+
+  renderBadges();
+  // Hero
+  document.getElementById('h-user-name').textContent=u.name;
+  document.getElementById('h-greet-label').textContent=greet();
+}
+
+function renderBadges(){
+  const earned=getMilestones().filter(m=>earnedBadges.includes(m.steps));
+  const card=document.getElementById('p-badges-card');
+  const grid=document.getElementById('p-badge-grid');
+  if(earned.length===0){ card.style.display='none'; return; }
+  card.style.display='block';
+  grid.innerHTML=earned.map(m=>`<div class="badge-chip"><span>${m.emoji}</span><span>${m.title}</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════════════════
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===tab);
+  });
+  document.getElementById('main-scroll').scrollTop=0;
+  // Re-render dynamic panes
+  if(tab==='devotional') renderDevoTab();
+  if(tab==='trails') renderTrails();
+  if(tab==='community') renderCommunity();
+  if(tab==='fuel') renderDrinks();
+  if(tab==='profile') renderProfile();
+  // Close detail views when switching away
+  closeTrailDetail(); closeDrinkDetail();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function setLang(l){
+  lang=l;
+  localStorage.setItem('sog_lang',l);
+  document.documentElement.lang=l;
+  applyI18n();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRIAL BANNER (home screen)
+// ═══════════════════════════════════════════════════════════════════════════
+function renderTrialBanner(){
+  const banner=document.getElementById('h-trial-banner');
+  if(!user || user.subscribed){ banner.style.display='none'; return; }
+  const days=Math.max(0,Math.ceil((3*864e5-(Date.now()-(user.trialStart||Date.now())))/864e5));
+  banner.style.display='flex';
+  document.getElementById('h-trial-txt').textContent=`✨ ${t('trial.trialBadge')} ${days} ${t('trial.daysRemaining')}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INSTALL BANNER (PWA)
+// ═══════════════════════════════════════════════════════════════════════════
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredInstall=e;
+  setTimeout(()=>document.getElementById('install-banner').classList.add('show'),3000);
+});
+
+document.getElementById('install-btn').onclick=async()=>{
+  if(deferredInstall){ deferredInstall.prompt(); const r=await deferredInstall.userChoice; if(r.outcome==='accepted') dismissInstall(); }
+  else { showIOSInstallTip(); }
+};
+
+function dismissInstall(){ document.getElementById('install-banner').classList.remove('show'); }
+
+function showIOSInstallTip(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(isIOS){
+    toast('Tap the Share button 📤 then "Add to Home Screen"','#1A0A3B');
+  } else {
+    toast('Open this page in Chrome and tap Install','#1A0A3B');
+  }
+}
+
+function showInstallBanner(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone;
+  if(isStandalone) return;
+  const banner=document.getElementById('install-banner');
+  const titleEl=document.getElementById('install-title');
+  const subEl=document.getElementById('install-sub');
+  if(isIOS){
+    titleEl.textContent=lang==='fr'?"Ajouter à l'écran d'accueil":"Add to Home Screen";
+    subEl.textContent=lang==='fr'?"Appuyez sur Partager 📤 puis « Ajouter à l'écran d'accueil »":"Tap Share 📤 → 'Add to Home Screen' for the full app";
+    document.getElementById('install-btn').textContent=lang==='fr'?"Comment faire":"How to";
+    document.getElementById('install-btn').onclick=()=>{ toast(lang==='fr'?"Appuyez sur 📤 → Ajouter à l'écran d'accueil":"Tap 📤 → Add to Home Screen",'#1A0A3B'); };
+  } else {
+    titleEl.textContent=lang==='fr'?"Installer l'application":"Install the App";
+    subEl.textContent=lang==='fr'?"Installez pour une expérience complète hors ligne":"Install for the full offline app experience";
+  }
+  setTimeout(()=>banner.classList.add('show'),4000);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════════════
+function toast(msg,bg='#333'){
+  const el=document.createElement('div');
+  el.className='toast'; el.textContent=msg; el.style.background=bg;
+  document.getElementById('toast-stack').appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),300); },3200);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════════════════════════════
+function renderAll(){
+  applyI18n();
+  renderHomeDevotional();
+  updateStepUI();
+  renderWater();
+  renderWeekChart();
+  renderTrialBanner();
+  renderProfile();
+  if(currentTab==='devotional') renderDevoTab();
+  if(currentTab==='trails') renderTrails();
+  if(currentTab==='community') renderCommunity();
+  if(currentTab==='fuel') renderDrinks();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════════════════════
+(function boot(){
+  // Fix iOS input styling
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.style.webkitAppearance='none';
+    el.style.borderRadius='12px';
+  });
+
+  applyI18n();
+  renderOnboarding();
+
+  // Splash → onboarding (2s) or straight to app if logged in
+  setTimeout(()=>{
+    if(user){
+      enterApp();
+    } else {
+      show('onboard');
+    }
+  },2200);
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(r=>console.log('SOG SW registered'))
+      .catch(e=>console.warn('SW error',e));
+  });
+}
+</script>
+</body>
+</html>
